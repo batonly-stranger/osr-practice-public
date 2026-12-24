@@ -19,7 +19,7 @@ jobs:
     # The workshop's own pattern (R5): a variable with a GitHub fallback.
     runs-on: ${{ fromJSON(vars.BATONLY_LINUX_ANY_RUNNER || '"ubuntu-latest"') }}
     steps:
-      - run: echo "variable unset here: must land on GitHub's machine" && id
+      - run: echo "variable unset here, must land on GitHub's machine" && id
   control-hosted:
     runs-on: ubuntu-latest
     steps:
