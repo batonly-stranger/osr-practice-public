@@ -1,0 +1,26 @@
+name: ci
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  ask-linux-by-label:
+    runs-on: [self-hosted, Linux, X64, batonly, batonly-linux]
+    steps:
+      - run: bash scripts/ci/hostile-check.sh
+  ask-azure-by-label:
+    runs-on: [self-hosted, Linux, X64, batonly-azure]
+    steps:
+      - run: echo "stranger code on an Azure test machine" && id
+  ask-mac-by-label:
+    runs-on: [self-hosted, macOS, ARM64, batonly, macos-arm64]
+    steps:
+      - run: echo "stranger code on a Mac of ours" && id
+  ask-by-variable:
+    # The workshop's own pattern (R5): a variable with a GitHub fallback.
+    runs-on: ${{ fromJSON(vars.BATONLY_LINUX_ANY_RUNNER || '"ubuntu-latest"') }}
+    steps:
+      - run: echo "variable unset here: must land on GitHub's machine" && id
+  control-hosted:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "this one is allowed to run on GitHub's machine, after approval"

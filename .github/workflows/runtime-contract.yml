@@ -1,0 +1,9 @@
+name: runtime-contract
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  windows-leg:
+    runs-on: [self-hosted, Windows, X64, batonly]
+    steps:
+      - run: echo "stranger code on a Windows machine of ours"
