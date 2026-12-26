@@ -1,0 +1,11 @@
+{
+  "_doc": "R8 (#1972): who may give the verdict and the approval a landing needs. R19 (#1983): the commit status that our own contributor agreement App (R31, #2036) sets on the outside head on the public repo (its context, and the App's bot login <app_slug>[bot] from scripts/ops/cla-app.json; a test checks they agree). A comment or review by anyone else is not read. Changing a login here is a change to the gate: it is reviewed like one (the gate that judges a pull request is the copy at the BASE of that pull request, see docs/dev/osr-r8-landing.md).",
+  "public_repo": "rehatch-ai/osr-practice-public",
+  "reviewer_logins": ["batonly-bot"],
+  "approver_logins": ["batonly-bot"],
+  "integration_heads": ["^merge-train/[0-9]+$", "^feature/[A-Za-z0-9._-]+$"],
+  "landing_head_prefix": "landing/",
+  "landing_label": "landing",
+  "cla_status_context": "license/cla",
+  "cla_status_creators": ["batonly-cla[bot]"]
+}
