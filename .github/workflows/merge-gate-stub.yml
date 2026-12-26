@@ -1,0 +1,22 @@
+# R41 practice stand-in for the CI merge gate (Steerer, 26 Dec 2026): osr-practice-public holds no
+# product source, so this trivial job only produces a check named "merge gate" (the context the
+# practice ruleset requires) so the full green-merge path of an approved landing PR can be
+# rehearsed end to end. Recorded as a stand-in in the R41 notes; it is not the real ci.yml.
+name: merge gate (practice stand-in)
+
+on:
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  merge-gate:
+    name: merge gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - run: echo "practice stand-in for the CI merge gate: no product source, always green"
