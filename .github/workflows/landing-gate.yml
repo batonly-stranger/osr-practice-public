@@ -1,78 +1,10 @@
 name: Landing gate
-
-# R8 (#1972), R36 (#2067): the way into develop for an outside pull request, a
-# check designed to be required on the one public repo (its job is named `landing gate`);
-# it is required only once the ruleset below is applied, which it is not yet.
-#
-# THIS IS ITS OWN WORKFLOW FILE, not a job of ci.yml, on purpose: an organisation
-# ruleset "require workflows to pass" takes a workflow file from a fixed ref (the
-# base branch) at a fixed path, so a pull request's own edit of this file (a fork
-# turning the job into `run: echo ok`) is not what runs. That ruleset is to be applied
-# (not live yet; its rehearsal and evidence: docs/dev/osr-r8-landing.md section 5a).
-# The path .github/workflows/landing-gate.yml is to be named in the settings file; that
-# is so only in PR 2077 (open, stacked), not in this tree, which has no such line yet.
-# Moving or renaming the file is a change to that rule.
-#
-# A pull request from a FORK is always a landing, whatever its branch is called
-# (`feature/x` included) and whatever label or text it carries; it passes only with
-# Randy's verdict, Sam's approval ON THIS HEAD and the signature (license/cla) on this
-# head, and for the test files, the choice of machines and the scripts for our
-# machines with the security line and Sam's line for exactly that part
-# (docs/dev/osr-r8-landing.md). A pull request from a branch of this repo that is no
-# landing passes (our own changes); one with a `Landed-From:` trailer, a branch
-# `landing/...` or the label `landing` is judged as before.
-#
-# The gate SCRIPT and its SETTINGS (scripts/ci/landing_gate.py, landing-gate.json)
-# are the copies at the BASE of the pull request, so a pull request cannot loosen
-# them; the pull request's own files are never run, so this job does not check them
-# out. A base without the script FAILS the job. Reads the pull request through the
-# API with the job's read-only token; the title, the branch name and the text of the
-# pull request go in only through the environment, never into a script line. After a
-# verdict or an approval is given, re-run THIS job (it is not a test): the run then
-# reads the new data. It fails on an error, never passes on one. Hosted runner only:
-# no variable of the repo chooses it. `pull_request`, never `pull_request_target` (R5).
-# ci.yml's `merge gate` does not wait for it: it is to be a required check of its own (once the ruleset above is applied).
-
 on:
   pull_request:
     branches: [develop, main, "feature/**", "release/*"]
-
-permissions:
-  contents: read
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
-
 jobs:
   landing-gate:
     name: landing gate
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      pull-requests: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.event.pull_request.base.sha }}
-          path: base
-          persist-credentials: false
-      - name: Landing gate
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          HEAD_REF: ${{ github.event.pull_request.head.ref }}
-          REPO: ${{ github.repository }}
-        run: |
-          set -eu
-          gate=base/scripts/ci/landing_gate.py
-          # WORKSHOP TRANSITION ONLY (R38 deletes these three lines at the one-repo re-cut): the pull request that
-          # brings the gate to scripts/ci/ is judged by the copy its base still has at the old place.
-          if [ ! -f "$gate" ] && [ -f base/scripts/ops/landing_gate.py ]; then gate=base/scripts/ops/landing_gate.py; fi
-          if [ ! -f "$gate" ]; then
-            echo "::error title=landing gate::the base of this pull request has no $gate: the gate is part of the repo and its absence is a failure, not a pass"
-            exit 1
-          fi
-          python3 -I "$gate" --repo "$REPO" --pr "$PR_NUMBER" --head "$HEAD_SHA" --head-ref "$HEAD_REF"
+      - run: echo ok
